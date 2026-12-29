@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tagesjournal</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23182c40'/%3E%3Ccircle cx='16' cy='17' r='7' fill='%23f4b740'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="sky" id="sky" data-phase="day">
+    <div class="bar">
+      <span class="brand">Tagesjournal</span>
+      <span class="save-state" id="saveState" role="status"></span>
+      <div class="bar-actions">
+        <button type="button" class="sky-btn" id="searchBtn">Suchen</button>
+        <button type="button" class="sky-btn" id="themeBtn">Dunkel</button>
+        <button type="button" class="sky-btn" id="backupBtn">Sicherung</button>
+      </div>
+    </div>
+
+    <div class="headline">
+      <div>
+        <h1 id="weekday"></h1>
+        <p class="fulldate" id="fullDate"></p>
+      </div>
+      <div class="daynav">
+        <button type="button" class="sky-btn" id="prevDay" aria-label="Vorheriger Tag">←</button>
+        <button type="button" class="sky-btn" id="todayBtn">Heute</button>
+        <button type="button" class="sky-btn" id="nextDay" aria-label="Nächster Tag">→</button>
+        <input type="date" class="sky-btn" id="datePick" aria-label="Datum wählen">
+      </div>
+    </div>
+
+    <div class="arc" id="arc"></div>
+  </header>
+
+  <nav class="week" id="week" aria-label="Woche"></nav>
+
+  <main class="page">
+    <section class="plan" aria-labelledby="planTitle">
+      <div class="section-head">
+        <h2 id="planTitle">Tagesplan</h2>
+        <button type="button" class="btn" id="addEvent">Termin eintragen</button>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </section>
+
+    <div class="middle">
+      <section aria-labelledby="focusTitle">
+        <h2 id="focusTitle">Das zählt heute</h2>
+        <ol class="focus" id="focus"></ol>
+      </section>
+
+      <section aria-labelledby="taskTitle">
+        <div class="section-head">
+          <h2 id="taskTitle">Aufgaben</h2>
+          <span class="count" id="taskCount"></span>
+        </div>
+        <button type="button" class="carry" id="carry" hidden></button>
+        <ul class="tasks" id="tasks"></ul>
+        <form class="task-form" id="taskForm">
+          <input id="taskInput" type="text" maxlength="200" placeholder="Neue Aufgabe" aria-label="Neue Aufgabe" autocomplete="off">
+          <button type="submit" class="btn">Hinzufügen</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="reflect">
+      <section aria-labelledby="moodTitle">
+        <h2 id="moodTitle">Wie geht es dir?</h2>
+        <div class="mood" id="mood" role="group" aria-labelledby="moodTitle"></div>
+      </section>
+
+      <section aria-labelledby="waterTitle">
+        <div class="section-head">
+          <h2 id="waterTitle">Wasser</h2>
+          <span class="count" id="waterCount"></span>
+        </div>
+        <div class="water" id="water" role="group" aria-labelledby="waterTitle"></div>
+      </section>
+
+      <section aria-labelledby="journalTitle">
+        <h2 id="journalTitle">Tagebuch</h2>
+        <label class="field-label" for="grateful">Dafür bin ich dankbar</label>
+        <input class="line-input" id="grateful" type="text" maxlength="300" autocomplete="off">
+        <label class="field-label" for="journal" id="question"></label>
+        <textarea class="journal" id="journal" rows="9"></textarea>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="eventDialog" aria-labelledby="eventDialogTitle">
+    <form id="eventForm" novalidate>
+      <h2 id="eventDialogTitle">Termin eintragen</h2>
+      <label>Was steht an?
+        <input id="evTitle" type="text" maxlength="120" autocomplete="off">
+      </label>
+      <div class="two">
+        <label>Beginn <input id="evStart" type="time"></label>
+        <label>Ende <input id="evEnd" type="time"></label>
+      </div>
+      <fieldset class="cats" id="evCats"><legend>Bereich</legend></fieldset>
+      <p class="error" id="evError" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn quiet" id="evDelete">Löschen</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn quiet" data-close>Abbrechen</button>
+        <button type="submit" class="btn strong">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="searchDialog" aria-labelledby="searchTitle">
+    <h2 id="searchTitle">Einträge durchsuchen</h2>
+    <input id="searchInput" type="search" placeholder="Zum Beispiel: Zahnarzt" aria-label="Suchbegriff" autocomplete="off">
+    <ul class="results" id="results"></ul>
+    <div class="dialog-actions"><span class="spacer"></span><button type="button" class="btn quiet" data-close>Schließen</button></div>
+  </dialog>
+
+  <dialog id="backupDialog" aria-labelledby="backupTitle">
+    <h2 id="backupTitle">Sicherung</h2>
+    <p>Deine Einträge liegen nur in diesem Browser. Wenn du die Browserdaten löschst, sind sie weg. Speichere deshalb ab und zu eine Datei.</p>
+    <div class="dialog-stack">
+      <button type="button" class="btn strong" id="exportBtn">Sicherung herunterladen</button>
+      <button type="button" class="btn" id="importBtn">Sicherung einlesen</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+    <p class="error" id="backupMsg" role="status"></p>
+    <div class="dialog-actions"><span class="spacer"></span><button type="button" class="btn quiet" data-close>Schließen</button></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
